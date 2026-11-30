@@ -187,7 +187,13 @@ live:
   # from 9:30:31 to 9:33:10 ET, so a single 9:32 ET check would have skipped 5 of 59 (still "new" when it looked).
   # The paper account proves the fallback (its auctions almost never fill); a real account gets the auction price
   # whenever the auction works.
-  order_type: "opg"
+  # 2026-11-30 (the user: "Do the trades the evening before to reduce bps"): back to "market". Report 8.28: on the
+  # paper account stock fills in the first 30 s after the open (the DAY orders sent the evening before) cost +10 bps
+  # against the open, the fallback's market orders 2-10 min later +38-45 bps, and the account trailed its model by
+  # ~1.2 bps a day. With "market" every order is a DAY order queued the evening before and the fallback does
+  # nothing (it only resends auction orders). Check after a week: scripts/reconcile_fills.py (fill cost by minutes
+  # after the open) and data/tracking.csv (gap); a real account may still prefer "opg" (the auction fills at the open).
+  order_type: "market"
   open_fallback: true
   open_fallback_window_min: 60
   # Memory guard (src/memguard.py): the daily job is stopped, before any order is sent, if free RAM
